@@ -1,5 +1,6 @@
 <h1>Problems</h1>
 
+<a href="/tags">Tags</a>
 <a href="/solutions">Solutions</a>
 
 @if (session('message'))
