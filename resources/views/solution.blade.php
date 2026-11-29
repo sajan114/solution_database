@@ -5,7 +5,8 @@
 @section('content')
     <a class="breadcrumb" href="/">&lsaquo; All problems</a>
     <h1>{{ $solution->name }}</h1>
-
+    <p><a href="/solutions/{{ $solution->id }}/edit">Edit solution</a> | <a href="/solutions">All solutions</a></p>
+ 
     <h2>Products and services</h2>
 
     <form class="filter card card-body" method="GET" action="/solutions/{{ $solution->id }}" id="tag-filter">

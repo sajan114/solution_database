@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Problem;
 use App\Models\Product;
 use App\Models\Solution;
 use App\Models\Tag;
@@ -23,6 +24,28 @@ class SolutionController extends Controller
         return $errors ? $view->withErrors($errors) : $view;
     }
 
+    public function create()
+    {
+        return view('solutions.create', ['problems' => Problem::orderBy('name')->get()]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|max:255',
+            'description' => 'nullable',
+            'problems' => 'nullable|array',
+            'problems.*' => 'exists:problems,id',
+        ]);
+
+        $solution = Solution::create([
+            'name' => $data['name'],
+            'description' => $data['description'] ?? null,
+        ]);
+        $solution->problems()->sync($data['problems'] ?? []);
+
+        return redirect('/solutions')->with('message', 'Solution created.');
+    }
     public function show(Request $request, Solution $solution)
     {
         // The tag filter comes from the URL, so check it. A bad filter is ignored
@@ -78,5 +101,39 @@ class SolutionController extends Controller
             : $product->name . ' is now marked as a full solution.';
 
         return redirect()->back()->with('message', $message);
+    }
+
+    public function edit(Solution $solution)
+    {
+        return view('solutions.edit', [
+            'solution' => $solution,
+            'problems' => Problem::orderBy('name')->get(),
+            'selected' => $solution->problems->pluck('id')->all(),
+        ]);
+    }
+
+    public function update(Request $request, Solution $solution)
+    {
+        $data = $request->validate([
+            'name' => 'required|max:255',
+            'description' => 'nullable',
+            'problems' => 'nullable|array',
+            'problems.*' => 'exists:problems,id',
+        ]);
+
+        $solution->update([
+            'name' => $data['name'],
+            'description' => $data['description'] ?? null,
+        ]);
+        $solution->problems()->sync($data['problems'] ?? []);
+
+        return redirect('/solutions/' . $solution->id)->with('message', 'Solution updated.');
+    }
+
+    public function destroy(Solution $solution)
+    {
+        $solution->delete();
+
+        return redirect('/solutions')->with('message', 'Solution deleted.');
     }
 }
