@@ -14,6 +14,8 @@
 @endif
 <p><a href="/solutions/{{ $solution->id }}/edit">Edit solution</a> | <a href="/solutions">All solutions</a></p>
 
+<p>KPI: {{ $solution->kpi->name ?? 'not chosen yet' }}</p>
+
 <h2>Products and services</h2>
 
 <form method="GET" action="/solutions/{{ $solution->id }}" id="tag-filter">

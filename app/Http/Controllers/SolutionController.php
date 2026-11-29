@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Solution;
 use App\Models\Tag;
 use Illuminate\Http\Request;
+use App\Models\Kpi;
 
 class SolutionController extends Controller
 {
@@ -17,7 +18,10 @@ class SolutionController extends Controller
 
     public function create()
     {
-        return view('solutions.create', ['problems' => Problem::orderBy('name')->get()]);
+        return view('solutions.create', [
+            'problems' => Problem::orderBy('name')->get(),
+            'kpis' => Kpi::orderBy('name')->get(),
+        ]);
     }
 
     public function store(Request $request)
@@ -27,12 +31,15 @@ class SolutionController extends Controller
             'description' => 'nullable',
             'problems' => 'nullable|array',
             'problems.*' => 'exists:problems,id',
+            'kpi_id' => 'nullable|exists:kpis,id',
         ]);
 
         $solution = Solution::create([
-            'name' => $data['name'],
-            'description' => $data['description'] ?? null,
+        'name' => $data['name'],
+        'description' => $data['description'] ?? null,
+        'kpi_id' => $data['kpi_id'] ?? null,
         ]);
+
         $solution->problems()->sync($data['problems'] ?? []);
 
         return redirect('/solutions')->with('message', 'Solution created.');
@@ -69,6 +76,7 @@ class SolutionController extends Controller
         return view('solutions.edit', [
             'solution' => $solution,
             'problems' => Problem::orderBy('name')->get(),
+            'kpis' => Kpi::orderBy('name')->get(),
             'selected' => $solution->problems->pluck('id')->all(),
         ]);
     }
@@ -80,12 +88,15 @@ class SolutionController extends Controller
             'description' => 'nullable',
             'problems' => 'nullable|array',
             'problems.*' => 'exists:problems,id',
+            'kpi_id' => 'nullable|exists:kpis,id',
         ]);
 
         $solution->update([
-            'name' => $data['name'],
-            'description' => $data['description'] ?? null,
+        'name' => $data['name'],
+        'description' => $data['description'] ?? null,
+        'kpi_id' => $data['kpi_id'] ?? null,
         ]);
+        
         $solution->problems()->sync($data['problems'] ?? []);
 
         return redirect('/solutions/' . $solution->id)->with('message', 'Solution updated.');

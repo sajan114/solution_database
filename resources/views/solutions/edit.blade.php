@@ -21,6 +21,18 @@
         <textarea name="description">{{ old('description', $solution->description) }}</textarea></label>
     </p>
 
+    <p>
+    <label>KPI (how success is measured)<br>
+    <select name="kpi_id">
+        <option value="">-- none --</option>
+        @foreach ($kpis as $kpi)
+            <option value="{{ $kpi->id }}" {{ old('kpi_id', $solution->kpi_id) == $kpi->id ? 'selected' : '' }}>
+                {{ $kpi->name }}
+            </option>
+        @endforeach
+    </select></label>
+    </p>
+
     <p>Which problems does this solution help with?</p>
     @foreach ($problems as $problem)
         <label>

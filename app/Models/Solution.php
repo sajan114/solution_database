@@ -17,4 +17,9 @@ class Solution extends Model
     {
         return $this->belongsToMany(Product::class);
     }
+
+    public function kpi()
+    {
+        return $this->belongsTo(Kpi::class);
+    }
 }
