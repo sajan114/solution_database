@@ -7,4 +7,4 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [ProblemController::class, 'index']);
 Route::resource('problems', ProblemController::class);
 
-Route::get('/solutions/{solution}', [SolutionController::class, 'show']);
+Route::resource('solutions', SolutionController::class);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Problem;
 use App\Models\Product;
 use App\Models\Solution;
 use App\Models\Tag;
@@ -9,6 +10,35 @@ use Illuminate\Http\Request;
 
 class SolutionController extends Controller
 {
+    public function index()
+    {
+        return view('solutions.index', ['solutions' => Solution::orderBy('name')->get()]);
+    }
+
+    public function create()
+    {
+        return view('solutions.create', ['problems' => Problem::orderBy('name')->get()]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|max:255',
+            'description' => 'nullable',
+            'problems' => 'nullable|array',
+            'problems.*' => 'exists:problems,id',
+        ]);
+
+        $solution = Solution::create([
+            'name' => $data['name'],
+            'description' => $data['description'] ?? null,
+        ]);
+        $solution->problems()->sync($data['problems'] ?? []);
+
+        return redirect('/solutions')->with('message', 'Solution created.');
+    }
+
+    // Teammate's version, unchanged except that 'tags' is now passed to the view
     public function show(Request $request, Solution $solution)
     {
         $selectedTags = array_map('intval', (array) $request->query('tags', []));
@@ -32,5 +62,39 @@ class SolutionController extends Controller
             'tags' => $tags,
             'selectedTags' => $selectedTags,
         ]);
+    }
+
+    public function edit(Solution $solution)
+    {
+        return view('solutions.edit', [
+            'solution' => $solution,
+            'problems' => Problem::orderBy('name')->get(),
+            'selected' => $solution->problems->pluck('id')->all(),
+        ]);
+    }
+
+    public function update(Request $request, Solution $solution)
+    {
+        $data = $request->validate([
+            'name' => 'required|max:255',
+            'description' => 'nullable',
+            'problems' => 'nullable|array',
+            'problems.*' => 'exists:problems,id',
+        ]);
+
+        $solution->update([
+            'name' => $data['name'],
+            'description' => $data['description'] ?? null,
+        ]);
+        $solution->problems()->sync($data['problems'] ?? []);
+
+        return redirect('/solutions/' . $solution->id)->with('message', 'Solution updated.');
+    }
+
+    public function destroy(Solution $solution)
+    {
+        $solution->delete();
+
+        return redirect('/solutions')->with('message', 'Solution deleted.');
     }
 }

@@ -1,5 +1,7 @@
 <h1>Problems</h1>
 
+<a href="/solutions">Solutions</a>
+
 @if (session('message'))
     <p><strong>{{ session('message') }}</strong></p>
 @endif

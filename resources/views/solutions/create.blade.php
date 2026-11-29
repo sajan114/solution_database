@@ -1,0 +1,33 @@
+<a href="/solutions">Back to solutions</a>
+<h1>Add solution</h1>
+
+@if ($errors->any())
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+@endif
+
+<form method="POST" action="/solutions">
+    @csrf
+    <p>
+        <label>Name<br>
+        <input type="text" name="name" value="{{ old('name') }}"></label>
+    </p>
+    <p>
+        <label>Description<br>
+        <textarea name="description">{{ old('description') }}</textarea></label>
+    </p>
+
+    <p>Which problems does this solution help with?</p>
+    @foreach ($problems as $problem)
+        <label>
+            <input type="checkbox" name="problems[]" value="{{ $problem->id }}"
+                {{ in_array($problem->id, old('problems', [])) ? 'checked' : '' }}>
+            {{ $problem->name }}
+        </label><br>
+    @endforeach
+
+    <p><button type="submit">Save</button></p>
+</form>
