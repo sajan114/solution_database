@@ -1,4 +1,11 @@
-<a href="/solutions/{{ $solution->id }}">Back</a>
+@extends('layouts.app')
+
+@section('title', 'Edit Solution')
+
+@section('content')
+
+<a class="back" href="/solutions/{{ $solution->id }}">&larr; Back</a>
+
 <h1>Edit solution</h1>
 
 @if ($errors->any())
@@ -45,9 +52,4 @@
     <p><button type="submit">Update</button></p>
 </form>
 
-<form method="POST" action="/solutions/{{ $solution->id }}"
-      onsubmit="return confirm('Delete this solution?');">
-    @csrf
-    @method('DELETE')
-    <button type="submit">Delete</button>
-</form>
+@endsection

@@ -1,26 +1,45 @@
-<a href="/">Back to problems</a>
+@extends('layouts.app')
 
-@if (session('message'))
-    <p><strong>{{ session('message') }}</strong></p>
-@endif
+@section('title', $problem->name)
 
-<h1>{{ $problem->name }}</h1>
-<p>{{ $problem->description }}</p>
+@section('content')
+<a class="back" href="/">&larr; Back to problems</a>
 
-<p>
-    <a href="/problems/{{ $problem->id }}/edit">Edit</a>
-</p>
+<div class="page-head">
+    <h1>{{ $problem->name }}</h1>
+    <span class="actions">
+        <a href="/problems/{{ $problem->id }}/edit">Edit</a>
+        <form method="POST" action="/problems/{{ $problem->id }}"
+              onsubmit="return confirm('Delete this problem?');">
+            @csrf
+            @method('DELETE')
+            <button type="submit">Delete</button>
+        </form>
+    </span>
+</div>
 
-<form method="POST" action="/problems/{{ $problem->id }}"
-      onsubmit="return confirm('Delete this problem?');">
-    @csrf
-    @method('DELETE')
-    <button type="submit">Delete</button>
-</form>
+<div class="description">
+    @if ($problem->description)
+        {{ $problem->description }}
+    @else
+        <span class="muted">No description yet.</span>
+    @endif
+</div>
 
 <h2>Possible solutions</h2>
-<ul>
-    @foreach ($problem->solutions as $solution)
-        <li><a href="/solutions/{{ $solution->id }}">{{ $solution->name }}</a></li>
-    @endforeach
-</ul>
+
+@if ($problem->solutions->isEmpty())
+    <p class="muted">No solutions are linked to this problem yet.</p>
+@else
+    <ul>
+        @foreach ($problem->solutions as $solution)
+            <li class="row">
+                <a class="title" href="/solutions/{{ $solution->id }}">{{ $solution->name }}</a>
+                <span class="actions">
+                    <a href="/solutions/{{ $solution->id }}">View products</a>
+                </span>
+            </li>
+        @endforeach
+    </ul>
+@endif
+@endsection

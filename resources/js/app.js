@@ -5,7 +5,7 @@ import './bootstrap';
 const form = document.getElementById('tag-filter');
 
 if (form) {
-    const items = Array.from(document.querySelectorAll('#product-list li'));
+    const items = Array.from(document.querySelectorAll('#product-list tr'));
     const count = document.getElementById('product-count');
     const empty = document.getElementById('no-products');
     const checkboxes = Array.from(form.querySelectorAll('input[name="tags[]"]'));

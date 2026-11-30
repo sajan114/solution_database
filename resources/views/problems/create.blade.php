@@ -1,4 +1,10 @@
-<a href="/">Back to problems</a>
+@extends('layouts.app')
+
+@section('title', 'Add problem')
+
+@section('content')
+
+<a class="back" href="/">&larr; Back to problems</a>
 <h1>Add problem</h1>
 
 @if ($errors->any())
@@ -19,5 +25,17 @@
         <label>Description<br>
         <textarea name="description">{{ old('description') }}</textarea></label>
     </p>
-    <button type="submit">Save</button>
+
+    <p>Which solutions can help with this problem?</p>
+    @foreach ($solutions as $solution)
+        <label>
+            <input type="checkbox" name="solutions[]" value="{{ $solution->id }}"
+                {{ in_array($solution->id, old('solutions', [])) ? 'checked' : '' }}>
+            {{ $solution->name }}
+        </label><br>
+    @endforeach
+
+    <p><button type="submit">Save</button></p>
 </form>
+
+@endsection

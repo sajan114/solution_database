@@ -1,4 +1,10 @@
-<a href="/tags">Back to tags</a>
+@extends('layouts.app')
+
+@section('title', 'Add tag')
+
+@section('content')
+
+<a class="back" href="/tags">&larr; Back to tags</a>
 <h1>Add tag</h1>
 
 @if ($errors->any())
@@ -17,3 +23,5 @@
     </p>
     <button type="submit">Save</button>
 </form>
+
+@endsection
