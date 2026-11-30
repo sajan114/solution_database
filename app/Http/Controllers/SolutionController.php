@@ -13,7 +13,9 @@ class SolutionController extends Controller
 {
     public function index()
     {
-        return view('solutions.index', ['solutions' => Solution::orderBy('name')->get()]);
+        return view('solutions.index', [
+            'solutions' => Solution::withCount(['problems', 'products'])->orderBy('name')->get(),
+        ]);
     }
 
     public function create()
