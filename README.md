@@ -42,14 +42,10 @@ Notes:
 Link tables: 'sdb_problem_solution', 'sdb_product_solution', 'sdb_product_tag'.
 
 ## Features
-
-What's Done:
 - Browse problem, then solutions, then products
 - CRUD for problems
 - Live tag filter on the solution page (JavaScript, no page reload)
 - Seeder with example data
-
-Planned:
 - CRUD for solutions, products and tags
 - Adding a solution and linking it to problems
 - KPI suggestion
