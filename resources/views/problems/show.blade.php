@@ -3,38 +3,43 @@
 @section('title', $problem->name)
 
 @section('content')
-    <a class="breadcrumb" href="/">&lsaquo; All problems</a>
+<a class="back" href="/">&larr; Back to problems</a>
 
-    <div class="page-head">
-        <h1>{{ $problem->name }}</h1>
-        <div class="actions">
-            <a class="btn" href="/problems/{{ $problem->id }}/edit">Edit</a>
-            <form method="POST" action="/problems/{{ $problem->id }}"
-                  onsubmit="return confirm('Delete this problem?');">
-                @csrf
-                @method('DELETE')
-                <button class="btn btn-danger" type="submit">Delete</button>
-            </form>
-        </div>
-    </div>
+<div class="page-head">
+    <h1>{{ $problem->name }}</h1>
+    <span class="actions">
+        <a href="/problems/{{ $problem->id }}/edit">Edit</a>
+        <form method="POST" action="/problems/{{ $problem->id }}"
+              onsubmit="return confirm('Delete this problem?');">
+            @csrf
+            @method('DELETE')
+            <button type="submit">Delete</button>
+        </form>
+    </span>
+</div>
 
-    <p class="lead">{{ $problem->description ?: 'No description.' }}</p>
+<div class="description">
+    @if ($problem->description)
+        {{ $problem->description }}
+    @else
+        <span class="muted">No description yet.</span>
+    @endif
+</div>
 
-    <h2>Possible solutions</h2>
-    <div class="card">
-        @if ($problem->solutions->isEmpty())
-            <p class="empty">No solutions are linked to this problem yet.</p>
-        @else
-            <ul class="list">
-                @foreach ($problem->solutions as $solution)
-                    <li>
-                        <a class="row" href="/solutions/{{ $solution->id }}" style="text-decoration: none;">
-                            <span class="row-title">{{ $solution->name }}</span>
-                            <span class="muted" aria-hidden="true">&rsaquo;</span>
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
-    </div>
+<h2>Possible solutions</h2>
+
+@if ($problem->solutions->isEmpty())
+    <p class="muted">No solutions are linked to this problem yet.</p>
+@else
+    <ul>
+        @foreach ($problem->solutions as $solution)
+            <li class="row">
+                <a class="title" href="/solutions/{{ $solution->id }}">{{ $solution->name }}</a>
+                <span class="actions">
+                    <a href="/solutions/{{ $solution->id }}">View products</a>
+                </span>
+            </li>
+        @endforeach
+    </ul>
+@endif
 @endsection

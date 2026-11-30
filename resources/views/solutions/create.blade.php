@@ -1,4 +1,11 @@
-<a href="/solutions">Back to solutions</a>
+@extends('layouts.app')
+
+@section('title', 'Add Solution')
+
+@section('content')
+
+<a class="back" href="/solutions">&larr; Back to solutions</a>
+
 <h1>Add solution</h1>
 
 @if ($errors->any())
@@ -43,3 +50,5 @@
 
     <p><button type="submit">Save</button></p>
 </form>
+
+@endsection

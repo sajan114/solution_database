@@ -1,4 +1,11 @@
-<a href="/products/{{ $product->id }}">Back</a>
+@extends('layouts.app')
+
+@section('title', 'Edit product')
+
+@section('content')
+
+
+<a class="back" href="/products/{{ $product->id }}">&larr; Back</a>
 <h1>Edit product</h1>
 
 @if ($errors->any())
@@ -52,3 +59,5 @@
     @method('DELETE')
     <button type="submit">Delete</button>
 </form>
+
+@endsection

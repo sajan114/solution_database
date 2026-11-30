@@ -179,3 +179,4 @@ a.row-title:hover { text-decoration: underline; }
     h1 { font-size: 1.5rem; }
     .row { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
+

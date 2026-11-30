@@ -1,8 +1,10 @@
-<a href="/products">Back to products</a>
+@extends('layouts.app')
 
-@if (session('message'))
-    <p><strong>{{ session('message') }}</strong></p>
-@endif
+@section('title', $product->name)
+
+@section('content')
+
+<a class="back" href="/products">&larr; Back to products</a>
 
 <h1>{{ $product->name }}</h1>
 <p>Vendor: {{ $product->vendor }}</p>
@@ -19,3 +21,5 @@
 <p>{{ $product->tags->pluck('name')->join(', ') }}</p>
 
 <p><a href="/products/{{ $product->id }}/edit">Edit</a></p>
+
+@endsection

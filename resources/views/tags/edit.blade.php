@@ -1,4 +1,11 @@
-<a href="/tags">Back to tags</a>
+@extends('layouts.app')
+
+@section('title', 'Edit tag')
+
+@section('content')
+
+
+<a class="back" href="/tags">&larr; Back to tags</a>
 <h1>Edit tag</h1>
 
 @if ($errors->any())
@@ -19,9 +26,4 @@
     <button type="submit">Update</button>
 </form>
 
-<form method="POST" action="/tags/{{ $tag->id }}"
-      onsubmit="return confirm('Delete this tag?');">
-    @csrf
-    @method('DELETE')
-    <button type="submit">Delete</button>
-</form>
+@endsection 

@@ -3,24 +3,39 @@
 @section('title', 'Add problem')
 
 @section('content')
-    <a class="breadcrumb" href="/">&lsaquo; All problems</a>
-    <h1 style="margin-bottom: 20px;">Add problem</h1>
 
-    <div class="card">
-        <form class="card-body" method="POST" action="/problems">
-            @csrf
-            <div class="field">
-                <label for="name">Name</label>
-                <input id="name" type="text" name="name" value="{{ old('name') }}" required maxlength="255" autofocus>
-            </div>
-            <div class="field">
-                <label for="description">Description</label>
-                <textarea id="description" name="description">{{ old('description') }}</textarea>
-            </div>
-            <div class="form-actions">
-                <button class="btn btn-primary" type="submit">Save</button>
-                <a href="/">Cancel</a>
-            </div>
-        </form>
-    </div>
+<a class="back" href="/">&larr; Back to problems</a>
+<h1>Add problem</h1>
+
+@if ($errors->any())
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+@endif
+
+<form method="POST" action="/problems">
+    @csrf
+    <p>
+        <label>Name<br>
+        <input type="text" name="name" value="{{ old('name') }}"></label>
+    </p>
+    <p>
+        <label>Description<br>
+        <textarea name="description">{{ old('description') }}</textarea></label>
+    </p>
+
+    <p>Which solutions can help with this problem?</p>
+    @foreach ($solutions as $solution)
+        <label>
+            <input type="checkbox" name="solutions[]" value="{{ $solution->id }}"
+                {{ in_array($solution->id, old('solutions', [])) ? 'checked' : '' }}>
+            {{ $solution->name }}
+        </label><br>
+    @endforeach
+
+    <p><button type="submit">Save</button></p>
+</form>
+
 @endsection
