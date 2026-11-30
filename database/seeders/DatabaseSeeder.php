@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Solution;
 use App\Models\Tag;
 use Illuminate\Database\Seeder;
+use App\Models\Kpi;
 
 class DatabaseSeeder extends Seeder
 {
@@ -48,5 +49,15 @@ class DatabaseSeeder extends Seeder
         $p1->tags()->attach([$b2c->id, $scale->id]);
         $p2->tags()->attach([$b2b->id, $scale->id]);
         $p3->tags()->attach([$free->id, $b2c->id]);
+
+        foreach ([
+            'Sales growth',
+            'Visitor growth',
+            'Savings',
+            'Growth in customer contacts',
+            'Growth in social media interactions',
+        ] as $name) {
+            Kpi::create(['name' => $name]);
+        }
     }
 }

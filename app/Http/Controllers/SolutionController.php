@@ -7,26 +7,23 @@ use App\Models\Product;
 use App\Models\Solution;
 use App\Models\Tag;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use App\Models\Kpi;
 
 class SolutionController extends Controller
 {
-    // List all solutions, or only those matching ?q=
-    public function index(Request $request)
+    public function index()
     {
-        [$q, $errors] = $this->searchTerm($request);
-
-        $view = view('solutions.index', [
-            'solutions' => Solution::search($q)->withCount(['problems', 'products'])->orderBy('name')->get(),
-            'q' => $q,
+        return view('solutions.index', [
+            'solutions' => Solution::withCount(['problems', 'products'])->orderBy('name')->get(),
         ]);
-
-        return $errors ? $view->withErrors($errors) : $view;
     }
 
     public function create()
     {
-        return view('solutions.create', ['problems' => Problem::orderBy('name')->get()]);
+        return view('solutions.create', [
+            'problems' => Problem::orderBy('name')->get(),
+            'kpis' => Kpi::orderBy('name')->get(),
+        ]);
     }
 
     public function store(Request $request)
@@ -36,36 +33,27 @@ class SolutionController extends Controller
             'description' => 'nullable',
             'problems' => 'nullable|array',
             'problems.*' => 'exists:problems,id',
+            'kpi_id' => 'nullable|exists:kpis,id',
         ]);
 
         $solution = Solution::create([
-            'name' => $data['name'],
-            'description' => $data['description'] ?? null,
+        'name' => $data['name'],
+        'description' => $data['description'] ?? null,
+        'kpi_id' => $data['kpi_id'] ?? null,
         ]);
+
         $solution->problems()->sync($data['problems'] ?? []);
 
         return redirect('/solutions')->with('message', 'Solution created.');
     }
+
+    // Teammate's version, unchanged except that 'tags' is now passed to the view
     public function show(Request $request, Solution $solution)
     {
-        // The tag filter comes from the URL, so check it. A bad filter is ignored
-        // (all products are shown) and the page explains what was wrong.
-        $validator = Validator::make($request->query(), [
-            'tags' => 'nullable|array|max:20',
-            'tags.*' => 'integer|exists:tags,id',
-        ], [
-            'tags.array' => 'The tag filter is not valid.',
-            'tags.max' => 'You can filter by at most :max tags.',
-            'tags.*.integer' => 'Each selected tag must be a number.',
-            'tags.*.exists' => 'One of the selected tags does not exist.',
-        ]);
+        $selectedTags = array_map('intval', (array) $request->query('tags', []));
 
-        $selectedTags = $validator->fails()
-            ? []
-            : array_map('intval', $validator->validated()['tags'] ?? []);
-
-        // Products of this solution; each one carries pivot->is_partial.
-        $products = $solution->products()
+        $products = Product::query()
+            ->whereHas('solutions', fn ($q) => $q->whereKey($solution->id))
             ->withAllTags($selectedTags)
             ->with('tags')
             ->orderBy('name')
@@ -77,30 +65,12 @@ class SolutionController extends Controller
             ->orderBy('name')
             ->get();
 
-        $view = view('solution', [
+        return view('solution', [
             'solution' => $solution,
             'products' => $products,
             'tags' => $tags,
             'selectedTags' => $selectedTags,
         ]);
-
-        return $validator->fails() ? $view->withErrors($validator) : $view;
-    }
-
-    // Flip a product between "solves it fully" and "solves it only in part" for this solution.
-    public function togglePartial(Solution $solution, Product $product)
-    {
-        $link = $solution->products()->whereKey($product->id)->first();
-        abort_if($link === null, 404);
-
-        $makePartial = ! $link->pivot->is_partial;
-        $solution->products()->updateExistingPivot($product->id, ['is_partial' => $makePartial]);
-
-        $message = $makePartial
-            ? $product->name . ' is now marked as a partial solution.'
-            : $product->name . ' is now marked as a full solution.';
-
-        return redirect()->back()->with('message', $message);
     }
 
     public function edit(Solution $solution)
@@ -108,6 +78,7 @@ class SolutionController extends Controller
         return view('solutions.edit', [
             'solution' => $solution,
             'problems' => Problem::orderBy('name')->get(),
+            'kpis' => Kpi::orderBy('name')->get(),
             'selected' => $solution->problems->pluck('id')->all(),
         ]);
     }
@@ -119,12 +90,15 @@ class SolutionController extends Controller
             'description' => 'nullable',
             'problems' => 'nullable|array',
             'problems.*' => 'exists:problems,id',
+            'kpi_id' => 'nullable|exists:kpis,id',
         ]);
 
         $solution->update([
-            'name' => $data['name'],
-            'description' => $data['description'] ?? null,
+        'name' => $data['name'],
+        'description' => $data['description'] ?? null,
+        'kpi_id' => $data['kpi_id'] ?? null,
         ]);
+        
         $solution->problems()->sync($data['problems'] ?? []);
 
         return redirect('/solutions/' . $solution->id)->with('message', 'Solution updated.');

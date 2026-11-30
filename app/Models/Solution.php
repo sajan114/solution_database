@@ -20,4 +20,9 @@ class Solution extends Model
     {
         return $this->belongsToMany(Product::class)->withPivot('is_partial');
     }
+
+    public function kpi()
+    {
+        return $this->belongsTo(Kpi::class);
+    }
 }
