@@ -1,20 +1,35 @@
-<h1>Problems</h1>
+@extends('layouts.app')
 
-<a href="/products">Products</a>
-<a href="/tags">Tags</a>
-<a href="/solutions">Solutions</a>
+@section('title', 'Problems')
 
-@if (session('message'))
-    <p><strong>{{ session('message') }}</strong></p>
+@section('content')
+<div class="page-head">
+    <h1>Problems</h1>
+    <a class="btn-add" href="/problems/create">+ Add problem</a>
+</div>
+
+<p class="lead">Pick the problem you found in the discussion to see solutions that could help.</p>
+
+@if ($problems->isEmpty())
+    <p class="muted">No problems yet. Add the first one.</p>
+@else
+    <ul class="problem-list">
+        @foreach ($problems as $problem)
+            <li>
+                <a class="problem-card" href="/problems/{{ $problem->id }}">
+                    <span class="problem-text">
+                        <span class="problem-name">{{ $problem->name }}</span>
+                        @if ($problem->description)
+                            <span class="muted">{{ \Illuminate\Support\Str::limit($problem->description, 90) }}</span>
+                        @endif
+                    </span>
+                    <span class="problem-meta">
+                        <span class="badge">{{ $problem->solutions_count }} {{ \Illuminate\Support\Str::plural('solution', $problem->solutions_count) }}</span>
+                        <span class="arrow">&rsaquo;</span>
+                    </span>
+                </a>
+            </li>
+        @endforeach
+    </ul>
 @endif
-
-<p><a href="/problems/create">Add new problem</a></p>
-
-<ul>
-    @foreach ($problems as $problem)
-        <li>
-            <a href="/problems/{{ $problem->id }}">{{ $problem->name }}</a>
-            - <a href="/problems/{{ $problem->id }}/edit">Edit</a>
-        </li>
-    @endforeach
-</ul>
+@endsection

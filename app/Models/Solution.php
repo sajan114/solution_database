@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Searchable;
 use Illuminate\Database\Eloquent\Model;
 
 class Solution extends Model
 {
+    use Searchable;
+
     protected $guarded = [];
 
     public function problems()
@@ -15,7 +18,7 @@ class Solution extends Model
 
     public function products()
     {
-        return $this->belongsToMany(Product::class);
+        return $this->belongsToMany(Product::class)->withPivot('is_partial');
     }
 
     public function kpi()
